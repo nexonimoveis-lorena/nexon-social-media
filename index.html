@@ -63,6 +63,7 @@ textarea{resize:vertical;min-height:70px}
 .dia{font-size:12px;color:var(--mut);font-weight:600}
 .dia.hoje{color:var(--red)}
 .bds{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.bd{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#e8edf5;color:#334155}.bd.fm{background:#0b1f3a;color:#fff}.drv{font-size:12px;font-weight:600;color:var(--blue);text-decoration:none}.drv:hover{text-decoration:underline}.fsel{width:auto;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.mesbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 10px}.mesbar b{font-size:17px;min-width:170px;text-align:center;color:#0b1f3a}.mesbar button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;color:#0b1f3a}.mesbar button:hover{background:#eef2f7}.mesbar .hj{font-size:12px;font-weight:600}
 .ph{height:4px;background:var(--blue);border-radius:4px;margin:0 2px}
 .add{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;text-align:left;padding:9px 8px;margin-top:6px;border-radius:8px;cursor:pointer}
 .add:hover{background:rgba(255,255,255,.55)}
@@ -119,6 +120,7 @@ textarea{resize:vertical;min-height:70px}
     <button class="btn" id="bNovo">+ Novo card</button>
   </div>
   <div class="filtros" id="filtros"></div>
+  <div class="mesbar" id="mesbar"></div>
   <div class="board" id="board"></div>
 </div>
 
@@ -212,6 +214,13 @@ let editId = "";
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2800); }
 const pad = n => String(n).padStart(2, "0");
+const MES_LEG = "2026-12";
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const mesHoje = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+let mes = mesHoje();
+function mesLabel(k) { const [y, m] = k.split("-").map(Number); return MESES[m - 1] + " " + y; }
+function mesSoma(k, n) { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+function mesBarra() { $("#mesbar").innerHTML = '<button data-m="-1" title="Mês anterior">◀</button><b>' + mesLabel(mes) + '</b><button data-m="1" title="Próximo mês">▶</button>' + (mes !== mesHoje() ? '<button class="hj" data-m="hoje">Mês atual</button>' : ""); }
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 function fmtDia(s) {
   if (!s) return "";
@@ -289,20 +298,21 @@ async function enviar(body) {
 
 /* ---------- quadro ---------- */
 function render() {
+  mesBarra();
   // filtros
   $("#filtros").innerHTML = `<span class="chip todos ${filtro ? "" : "on"}" data-f="">Todas</span>` +
     etqVivas().map(e => `<span class="chip ${filtro === e.id ? "on" : ""}" data-f="${esc(e.id)}" style="background:${esc(e.cor)}">${esc(e.nome)}</span>`).join("");
 
   $("#filtros").insertAdjacentHTML("beforeend", selectsHtml());
   const q = $("#q").value.trim().toLowerCase();
-  const vivos = cards.filter(c => !c.excluido);
+  const vivos = cards.filter(c => !c.excluido && (c.mes || MES_LEG) === mes);
   let html = "";
   for (let s = 1; s <= 4; s++) {
     const daSem = vivos.filter(c => c.semana === String(s)).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
     const postados = daSem.filter(c => c.status === "Postado").length;
     const pct = daSem.length ? Math.round(postados / daSem.length * 100) : 0;
     const metasHtml = etqVivas().map(e => {
-      const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id);
+      const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id && (x.mes || MES_LEG) === mes);
       const meta = m ? Number(m.qtd) || 0 : 0;
       const n = daSem.filter(c => c.etiqueta_id === e.id).length;
       if (!meta && !n) return "";
@@ -384,7 +394,7 @@ $("#board").addEventListener("drop", async e => {
   ids.splice(idx, 0, id);
   // cards escondidos pelo filtro/busca continuam no fim, na ordem atual
   const visiveis = new Set(ids);
-  const ocultos = cards.filter(c => !c.excluido && c.semana === sem && !visiveis.has(c.id)).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0)).map(c => c.id);
+  const ocultos = cards.filter(c => !c.excluido && (c.mes || MES_LEG) === mes && c.semana === sem && !visiveis.has(c.id)).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0)).map(c => c.id);
   const todos = ids.concat(ocultos);
   // atualização imediata na tela
   const mv = cards.find(c => c.id === id); if (mv) mv.semana = sem;
@@ -424,7 +434,7 @@ $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   const b = $("#bSalvar"); b.disabled = true; b.textContent = "Salvando…";
   const item = {
-    id: editId, semana: $("#fSem").value, etiqueta_id: ($("#form input[name=etq]:checked") || {}).value || "",
+    id: editId, mes: mes,$1semana: $("#fSem").value, etiqueta_id: ($("#form input[name=etq]:checked") || {}).value || "",
     titulo: $("#fTitulo").value.trim(), dia: $("#fDia").value, status: $("#fStatus").value,
     drive: $("#fDrive").value.trim(), formato: ($("#form input[name=fmt]:checked") || {}).value || "",
     destinos: [...document.querySelectorAll("#form input[name=dst]:checked")].map(i => i.value).join(","),
@@ -480,17 +490,18 @@ function abrirMetas() {
   const es = etqVivas();
   $("#metaTb").innerHTML = `<tr><th></th>${[1, 2, 3, 4].map(s => `<th>Sem ${s}</th>`).join("")}</tr>` +
     es.map(e => `<tr><td><span class="et" style="background:${esc(e.cor)};color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:2px 8px">${esc(e.nome)}</span></td>` +
-      [1, 2, 3, 4].map(s => { const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id); return `<td><input type="number" min="0" max="99" data-s="${s}" data-e="${esc(e.id)}" value="${m ? Number(m.qtd) || 0 : 0}"></td>`; }).join("") + `</tr>`).join("");
+      [1, 2, 3, 4].map(s => { const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id && (x.mes || MES_LEG) === mes); return `<td><input type="number" min="0" max="99" data-s="${s}" data-e="${esc(e.id)}" value="${m ? Number(m.qtd) || 0 : 0}"></td>`; }).join("") + `</tr>`).join("");
   $("#metaErr").textContent = ""; $("#metaOv").classList.remove("hidden");
 }
 $("#metaSalvar").onclick = async () => {
-  const lista = [...document.querySelectorAll("#metaTb input")].map(i => ({ semana: i.dataset.s, etiqueta_id: i.dataset.e, qtd: i.value }));
+  const lista = [...document.querySelectorAll("#metaTb input")].map(i => ({ mes: mes, semana: i.dataset.s, etiqueta_id: i.dataset.e, qtd: i.value }));
   const b = $("#metaSalvar"); b.disabled = true;
   try { await enviar({ action: "salvar_metas", metas: lista }); $("#metaOv").classList.add("hidden"); toast("Metas salvas"); await carregar(); }
   catch (err) { $("#metaErr").textContent = "Erro: " + err.message; }
   finally { b.disabled = false; }
 };
 
+$("#mesbar").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; const v = b.dataset.m; mes = v === "hoje" ? mesHoje() : mesSoma(mes, Number(v)); render(); });
 /* lixeira */
 function abrirLixeira() {
   const ex = cards.filter(c => c.excluido);
