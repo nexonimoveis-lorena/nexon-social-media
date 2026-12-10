@@ -127,6 +127,7 @@ textarea{resize:vertical;min-height:70px}
     <h3 id="fTit">Novo card</h3>
     <label>Etiqueta</label>
     <div class="ets" id="fEts"></div>
+    <div class="lin" style="margin-top:8px"><input type="color" id="fNCor" value="#0ea5e9"><input class="nm" id="fNNome" placeholder="+ Criar nova etiqueta (ex.: Bastidores)" maxlength="40"><button type="button" class="btn sec sm" id="fNAdd">Criar</button></div>
     <label for="fTitulo">Tema / título do vídeo ou post *</label>
     <input id="fTitulo" required>
     <div class="row">
@@ -429,6 +430,18 @@ $("#nAdd").onclick = async () => {
   try { await enviar({ action: "salvar_etiqueta", item: { nome, cor: $("#nCor").value } }); $("#nNome").value = ""; toast("Etiqueta criada"); await carregar(); abrirEtq(); }
   catch (err) { toast("Erro: " + err.message); }
 };
+
+/* criar etiqueta direto no card */
+$("#fNAdd").onclick = async () => {
+  const nome = $("#fNNome").value.trim(); if (!nome) return toast("Dê um nome à etiqueta");
+  const b = $("#fNAdd"); b.disabled = true;
+  try {
+    const j = await enviar({ action: "salvar_etiqueta", item: { nome, cor: $("#fNCor").value } });
+    $("#fNNome").value = ""; await carregar(true); opcoesEtq(j.id); toast("Etiqueta criada");
+  } catch (err) { toast("Erro: " + err.message); }
+  finally { b.disabled = false; }
+};
+$("#fNNome").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#fNAdd").click(); } });
 
 /* metas */
 function abrirMetas() {
