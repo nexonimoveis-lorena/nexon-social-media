@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Nexon Imóveis · Controle Social Media</title>
+<style>
+:root{--navy:#0b1f3a;--navy2:#16355f;--blue:#2f7fe0;--bg:#e9eef6;--card:#fff;--line:#dfe5ee;--txt:#1b2533;--mut:#6b7889;--red:#d64545;--ok:#1f8a4c}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;min-height:100vh}
+header{background:var(--navy);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.mk{width:40px;height:40px;border-radius:10px;background:var(--blue);display:grid;place-items:center;font-weight:800;font-size:22px}
+.logo b{display:block;letter-spacing:.12em;font-size:15px}
+.logo small{display:block;opacity:.75;font-size:12px}
+header .sp{flex:1}
+.sync{font-size:12px;opacity:.7}
+.hub{color:#fff;font-size:13px;text-decoration:none;border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:8px}
+.hub:hover{background:rgba(255,255,255,.1)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 24px 4px}
+.bar .sp{flex:1}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--txt);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #2f7fe055;border-color:var(--blue)}
+textarea{resize:vertical;min-height:70px}
+#q{width:auto;min-width:240px;flex:0 1 300px}
+.btn{border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--blue);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.dan{background:var(--red)}
+.btn.sm{padding:6px 11px;font-size:13px}
+.filtros{display:flex;gap:6px;flex-wrap:wrap;padding:6px 24px 10px;align-items:center}
+.chip{border:2px solid transparent;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;opacity:.45;user-select:none}
+.chip.on{opacity:1}
+.chip.todos{background:#fff;color:var(--navy);border:1px solid var(--line);opacity:1}
+.chip.todos.on{background:var(--navy);color:#fff}
+.board{display:grid;grid-template-columns:repeat(4,minmax(270px,1fr));gap:14px;padding:6px 24px 30px;align-items:start;overflow-x:auto}
+.col{background:#d9e1ee;border-radius:14px;padding:10px;display:flex;flex-direction:column;min-width:0}
+.col.over{outline:3px dashed var(--blue);outline-offset:-3px}
+.ch{padding:4px 6px 8px}
+.ch h2{margin:0;font-size:16px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.ch h2 small{font-weight:600;font-size:12px;color:var(--mut)}
+.prog{height:6px;background:#c3cddd;border-radius:99px;margin:8px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);width:0}
+.metas{display:flex;gap:4px;flex-wrap:wrap}
+.meta{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 7px;opacity:.9}
+.meta.falta{opacity:.55}
+.meta.ok::after{content:" ✓"}
+.cb{display:flex;flex-direction:column;gap:8px;min-height:50px;padding:2px}
+.k{background:var(--card);border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgba(11,31,58,.15);cursor:pointer;border-top:5px solid #94a3b8;position:relative}
+.k:hover{box-shadow:0 3px 8px rgba(11,31,58,.22)}
+.k.drag{opacity:.4}
+.k .et{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.k .t{font-weight:600;line-height:1.3;word-break:break-word}
+.k .s{color:var(--mut);font-size:12.5px;margin-top:4px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.k .ft{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px}
+.st.s0{background:#e8edf5;color:#475569}
+.st.s1{background:#dbeafe;color:#1d4ed8}
+.st.s2{background:#fdf0e3;color:#b4540f}
+.st.s3{background:#e6f4ec;color:var(--ok)}
+.dia{font-size:12px;color:var(--mut);font-weight:600}
+.dia.hoje{color:var(--red)}
+.ph{height:4px;background:var(--blue);border-radius:4px;margin:0 2px}
+.add{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;text-align:left;padding:9px 8px;margin-top:6px;border-radius:8px;cursor:pointer}
+.add:hover{background:rgba(255,255,255,.55)}
+.vazio{color:var(--mut);font-size:12.5px;text-align:center;padding:14px 4px}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(11,31,58,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;z-index:10;overflow:auto}
+.ov.hidden{display:none}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:540px;padding:22px;margin:auto}
+.modal h3{margin:0 0 6px;font-size:18px;color:var(--navy)}
+.modal label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;align-items:center}
+.modal .foot .sp{flex:1}
+.err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+.ets{display:flex;gap:6px;flex-wrap:wrap}
+.ets label{margin:0;cursor:pointer}
+.ets input{display:none}
+.ets span{display:inline-block;color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:5px 13px;opacity:.4;border:2px solid transparent}
+.ets input:checked+span{opacity:1;border-color:var(--navy)}
+.lin{display:flex;gap:8px;align-items:center;margin:8px 0}
+.lin input[type=color]{width:42px;height:38px;padding:2px;flex:none}
+.lin .nm{flex:1}
+.mt{width:100%;border-collapse:collapse;margin-top:10px}
+.mt th,.mt td{padding:6px 4px;text-align:center;font-size:13px}
+.mt td:first-child,.mt th:first-child{text-align:left}
+.mt input{width:60px;text-align:center;padding:6px}
+.lx{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.mut{color:var(--mut)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:400}
+.toast.on{opacity:1}
+.cfg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;max-width:640px;margin:40px auto}
+@media(max-width:720px){header{padding:12px}.bar,.filtros{padding-left:12px;padding-right:12px}.board{padding:6px 12px 24px;grid-template-columns:repeat(4,86vw)}#q{min-width:0;flex:1 1 100%}.modal .row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="mk">M</div>
+    <div><b>NEXON IMÓVEIS</b><small>Controle Social Media</small></div>
+  </div>
+  <div class="sp"></div>
+  <span class="sync" id="sync"></span> <a id="sair" style="color:#9fb3cf;font-size:12px;cursor:pointer;margin-left:10px;text-decoration:underline">Sair</a>
+  <a class="hub" id="hub" href="#" style="display:none">← Painel</a>
+</header>
+
+<div id="app">
+  <div class="bar">
+    <input id="q" type="search" placeholder="Buscar por tema, sugestão ou observação…">
+    <div class="sp"></div>
+    <button class="btn sec" id="bMetas">Metas das semanas</button>
+    <button class="btn sec" id="bEtq">Etiquetas</button>
+    <button class="btn sec" id="bLix">Lixeira</button>
+    <button class="btn" id="bNovo">+ Novo card</button>
+  </div>
+  <div class="filtros" id="filtros"></div>
+  <div class="board" id="board"></div>
+</div>
+
+<!-- card -->
+<div class="ov hidden" id="cardOv">
+  <form class="modal" id="form" autocomplete="off">
+    <h3 id="fTit">Novo card</h3>
+    <label>Etiqueta</label>
+    <div class="ets" id="fEts"></div>
+    <label for="fTitulo">Tema / título do vídeo ou post *</label>
+    <input id="fTitulo" required>
+    <div class="row">
+      <div><label for="fSem">Semana</label>
+        <select id="fSem"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option></select></div>
+      <div><label for="fDia">Dia</label><input id="fDia" type="date"></div>
+    </div>
+    <label for="fStatus">Situação</label>
+    <select id="fStatus"><option>A gravar</option><option>Gravado</option><option>Aprovado</option><option>Postado</option></select>
+    <label for="fSug">Sugestão</label>
+    <textarea id="fSug" placeholder="Ideia, referência, gancho…"></textarea>
+    <label for="fCont">Conteúdo (o que vai no vídeo/post)</label>
+    <textarea id="fCont" placeholder="Roteiro, imóvel, pontos a falar…"></textarea>
+    <label for="fObs">Observação</label>
+    <textarea id="fObs"></textarea>
+    <div class="err" id="formErr"></div>
+    <div class="foot">
+      <button type="button" class="btn dan sm" id="bExc" style="display:none">Excluir</button>
+      <div class="sp"></div>
+      <button type="button" class="btn sec" data-close>Cancelar</button>
+      <button class="btn" type="submit" id="bSalvar">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<!-- etiquetas -->
+<div class="ov hidden" id="etqOv">
+  <div class="modal">
+    <h3>Etiquetas</h3>
+    <p class="mut" style="margin:4px 0 8px">Crie, renomeie ou mude a cor. Excluir uma etiqueta não apaga os cards.</p>
+    <div id="etqLista"></div>
+    <label>Nova etiqueta</label>
+    <div class="lin"><input type="color" id="nCor" value="#0ea5e9"><input class="nm" id="nNome" placeholder="Ex.: Bastidores"><button class="btn sm" id="nAdd">Adicionar</button></div>
+    <div class="foot"><button class="btn sec" data-close>Fechar</button></div>
+  </div>
+</div>
+
+<!-- metas -->
+<div class="ov hidden" id="metaOv">
+  <div class="modal">
+    <h3>Metas das semanas</h3>
+    <p class="mut" style="margin:4px 0 0">Quantos de cada tipo o social media deve entregar por semana.</p>
+    <table class="mt" id="metaTb"></table>
+    <div class="err" id="metaErr"></div>
+    <div class="foot"><button class="btn sec" data-close>Cancelar</button><button class="btn" id="metaSalvar">Salvar metas</button></div>
+  </div>
+</div>
+
+<!-- lixeira -->
+<div class="ov hidden" id="lixOv">
+  <div class="modal">
+    <h3>Lixeira</h3>
+    <div id="lixLista"></div>
+    <div class="foot"><button class="btn sec" data-close>Fechar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+// Cole aqui a URL do Apps Script (termina em /exec):
+const API_URL = "";
+// Endereço da página inicial com os botões das ferramentas:
+const HUB_URL = "https://nexonimoveiscontrole.com.br/";
+/* ======================== */
+
+const $ = s => document.querySelector(s);
+const api = () => API_URL || localStorage.getItem("nexon_api_social") || "";
+let cards = [], etiquetas = [], metas = [];
+let filtro = "";           // etiqueta_id ou "" (todas)
+let arrastando = false;
+let editId = "";
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2800); }
+const pad = n => String(n).padStart(2, "0");
+const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+function fmtDia(s) {
+  if (!s) return "";
+  const [y, m, d] = s.split("-").map(Number); const dt = new Date(y, m - 1, d);
+  return `${DIAS[dt.getDay()]} ${pad(d)}/${pad(m)}`;
+}
+function ehHoje(s) { const t = new Date(); return s === `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; }
+const etqVivas = () => etiquetas.filter(e => !e.excluido);
+const etqPorId = id => etiquetas.find(e => e.id === id);
+const STATUS = ["A gravar", "Gravado", "Aprovado", "Postado"];
+
+/* ---------- acesso (senha da equipe) ---------- */
+const COOKIE_DOM = () => /(^|\.)nexonimoveiscontrole\.com\.br$/.test(location.hostname) ? "; domain=.nexonimoveiscontrole.com.br" : "";
+const lerCookieK = () => { const m = document.cookie.match(/(?:^|; )nexon_k=([^;]*)/); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } };
+const gravarCookieK = v => { document.cookie = "nexon_k=" + (v ? encodeURIComponent(v) : "") + "; path=/; max-age=" + (v ? 2592000 : 0) + COOKIE_DOM() + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); };
+const getK = () => { let v = lerCookieK(); if (!v) { try { v = localStorage.getItem("nexon_k") || ""; } catch (e) {} } return v; };
+const setK = v => { gravarCookieK(v); try { v ? localStorage.setItem("nexon_k", v) : localStorage.removeItem("nexon_k"); } catch (e) {} };
+const erroAcesso = e => ["senha", "bloqueado", "sem-senha"].includes(String(e));
+let loginAberto = false;
+let pronto = null;
+function mostrarLogin(msg) {
+  if (loginAberto) { if (msg) document.getElementById("lgErr").textContent = msg; return; }
+  loginAberto = true;
+  const d = document.createElement("div"); d.id = "login";
+  d.style.cssText = "position:fixed;inset:0;z-index:300;background:#0b1f3a;display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit";
+  d.innerHTML = `<form style="background:#fff;border-radius:16px;padding:28px;max-width:340px;width:100%;text-align:center">
+    <div style="font-weight:800;letter-spacing:.06em;color:#0b1f3a;font-size:18px">NEXON IMÓVEIS</div>
+    <p style="margin:6px 0 18px;color:#64748b;font-size:14px">Acesso restrito à equipe. Digite a senha.</p>
+    <input id="lgSenha" type="password" autocomplete="current-password" placeholder="Senha" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px">
+    <div id="lgErr" style="color:#d64545;font-size:13px;min-height:18px;margin:8px 0"></div>
+    <button type="submit" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2f7fe0;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button></form>`;
+  document.body.appendChild(d);
+  document.getElementById("lgErr").textContent = msg || "";
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault();
+    const v = document.getElementById("lgSenha").value; if (!v) return;
+    setK(v); document.getElementById("lgErr").textContent = "Verificando…"; await carregar();
+  };
+  setTimeout(() => document.getElementById("lgSenha").focus(), 50);
+}
+function fecharLogin() { const d = document.getElementById("login"); if (d) d.remove(); loginAberto = false; }
+function acessoNegado(e) {
+  if (e === "senha") setK("");
+  mostrarLogin(e === "senha" ? "Senha incorreta." : e === "bloqueado" ? "Muitas tentativas. Aguarde 10 minutos." : "Senha ainda não configurada no servidor.");
+}
+function sair() { setK(""); location.reload(); }
+
+/* ---------- API ---------- */
+function aplicar(j) { cards = j.cards || []; etiquetas = j.etiquetas || []; metas = j.metas || []; }
+async function carregar(silencioso) {
+  if (!api()) return telaConfig();
+  if (!getK()) return mostrarLogin();
+  try {
+    let j;
+    if (pronto && Date.now() - pronto.t < 8000) { j = pronto.d; pronto = null; }
+    else { const r = await fetch(api() + "?k=" + encodeURIComponent(getK()) + "&t=" + Date.now()); j = await r.json(); }
+    if (!j.ok) { if (erroAcesso(j.erro)) return acessoNegado(j.erro); throw new Error(j.erro); }
+    fecharLogin();
+    aplicar(j);
+    render();
+    $("#sync").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    $("#sync").textContent = "Sem conexão";
+    if (!silencioso) toast("Erro ao carregar: " + e.message);
+  }
+}
+async function enviar(body) {
+  body.k = getK();
+  const r = await fetch(api(), { method: "POST", body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) { if (erroAcesso(j.erro)) { acessoNegado(j.erro); throw new Error("Faça login de novo"); } throw new Error(j.erro); }
+  if (j.dados) pronto = { d: Object.assign({ ok: true }, j.dados), t: Date.now() };
+  return j;
+}
+
+/* ---------- quadro ---------- */
+function render() {
+  // filtros
+  $("#filtros").innerHTML = `<span class="chip todos ${filtro ? "" : "on"}" data-f="">Todas</span>` +
+    etqVivas().map(e => `<span class="chip ${filtro === e.id ? "on" : ""}" data-f="${esc(e.id)}" style="background:${esc(e.cor)}">${esc(e.nome)}</span>`).join("");
+
+  const q = $("#q").value.trim().toLowerCase();
+  const vivos = cards.filter(c => !c.excluido);
+  let html = "";
+  for (let s = 1; s <= 4; s++) {
+    const daSem = vivos.filter(c => c.semana === String(s)).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0));
+    const postados = daSem.filter(c => c.status === "Postado").length;
+    const pct = daSem.length ? Math.round(postados / daSem.length * 100) : 0;
+    const metasHtml = etqVivas().map(e => {
+      const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id);
+      const meta = m ? Number(m.qtd) || 0 : 0;
+      const n = daSem.filter(c => c.etiqueta_id === e.id).length;
+      if (!meta && !n) return "";
+      return `<span class="meta ${meta && n >= meta ? "ok" : meta ? "falta" : ""}" style="background:${esc(e.cor)}" title="${esc(e.nome)}: ${n} planejado(s)${meta ? " de " + meta : ""}">${esc(e.nome)} ${n}${meta ? "/" + meta : ""}</span>`;
+    }).join("");
+    let lista = daSem;
+    if (filtro) lista = lista.filter(c => c.etiqueta_id === filtro);
+    if (q) lista = lista.filter(c => [c.titulo, c.sugestao, c.conteudo, c.obs].join(" ").toLowerCase().includes(q));
+    html += `<div class="col" data-sem="${s}">
+      <div class="ch"><h2>Semana ${s}<small>${postados}/${daSem.length} postados</small></h2>
+        <div class="prog"><i style="width:${pct}%"></i></div><div class="metas">${metasHtml}</div></div>
+      <div class="cb" data-sem="${s}">${lista.map(cardHtml).join("") || `<div class="vazio">Nenhum card</div>`}</div>
+      <button class="add" data-add="${s}">+ Adicionar card</button></div>`;
+  }
+  $("#board").innerHTML = html;
+}
+function cardHtml(c) {
+  const e = etqPorId(c.etiqueta_id);
+  const cor = e && !e.excluido ? e.cor : "#94a3b8";
+  const si = Math.max(0, STATUS.indexOf(c.status));
+  return `<div class="k" draggable="true" data-id="${esc(c.id)}" style="border-top-color:${esc(cor)}">
+    ${e ? `<span class="et" style="background:${esc(cor)}">${esc(e.nome)}</span>` : ""}
+    <div class="t">${esc(c.titulo)}</div>
+    ${c.sugestao || c.obs ? `<div class="s">${esc(c.sugestao || c.obs)}</div>` : ""}
+    <div class="ft"><span class="st s${si}">${esc(STATUS[si])}</span>${c.dia ? `<span class="dia ${ehHoje(c.dia) && c.status !== "Postado" ? "hoje" : ""}">📅 ${fmtDia(c.dia)}</span>` : ""}</div>
+  </div>`;
+}
+
+/* ---------- arrastar e soltar ---------- */
+let dragId = "";
+function pontoDeSoltura(cb, y) {
+  const els = [...cb.querySelectorAll(".k:not(.drag)")];
+  for (const el of els) { const r = el.getBoundingClientRect(); if (y < r.top + r.height / 2) return el; }
+  return null;
+}
+function limparPh() { document.querySelectorAll(".ph").forEach(p => p.remove()); document.querySelectorAll(".col.over").forEach(c => c.classList.remove("over")); }
+$("#board").addEventListener("dragstart", e => {
+  const k = e.target.closest(".k"); if (!k) return;
+  dragId = k.dataset.id; arrastando = true; k.classList.add("drag");
+  e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", dragId); } catch (x) {}
+});
+$("#board").addEventListener("dragend", () => { arrastando = false; dragId = ""; limparPh(); document.querySelectorAll(".k.drag").forEach(k => k.classList.remove("drag")); });
+$("#board").addEventListener("dragover", e => {
+  const col = e.target.closest(".col"); if (!col || !dragId) return;
+  e.preventDefault();
+  document.querySelectorAll(".col.over").forEach(c => c !== col && c.classList.remove("over")); col.classList.add("over");
+  const cb = col.querySelector(".cb"); document.querySelectorAll(".ph").forEach(p => p.remove());
+  const ph = document.createElement("div"); ph.className = "ph";
+  const antes = pontoDeSoltura(cb, e.clientY);
+  antes ? cb.insertBefore(ph, antes) : cb.appendChild(ph);
+});
+$("#board").addEventListener("drop", async e => {
+  const col = e.target.closest(".col"); if (!col || !dragId) return;
+  e.preventDefault();
+  const cb = col.querySelector(".cb");
+  const antes = pontoDeSoltura(cb, e.clientY);
+  const sem = col.dataset.sem, id = dragId;
+  limparPh();
+  // ordem visível na coluna de destino, com o card movido no ponto certo
+  const ids = [...cb.querySelectorAll(".k:not(.drag)")].map(k => k.dataset.id);
+  const idx = antes ? ids.indexOf(antes.dataset.id) : ids.length;
+  ids.splice(idx, 0, id);
+  // cards escondidos pelo filtro/busca continuam no fim, na ordem atual
+  const visiveis = new Set(ids);
+  const ocultos = cards.filter(c => !c.excluido && c.semana === sem && !visiveis.has(c.id)).sort((a, b) => (Number(a.ordem) || 0) - (Number(b.ordem) || 0)).map(c => c.id);
+  const todos = ids.concat(ocultos);
+  // atualização imediata na tela
+  const mv = cards.find(c => c.id === id); if (mv) mv.semana = sem;
+  todos.forEach((cid, i) => { const c = cards.find(x => x.id === cid); if (c) c.ordem = String(i); });
+  arrastando = false; dragId = ""; render();
+  try { await enviar({ action: "mover", id, semana: sem, ids: todos }); await carregar(true); }
+  catch (err) { toast("Erro ao mover: " + err.message); await carregar(true); }
+});
+
+/* ---------- modais ---------- */
+document.querySelectorAll(".ov").forEach(ov => ov.addEventListener("mousedown", e => { if (e.target === ov || e.target.closest("[data-close]")) ov.classList.add("hidden"); }));
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".ov").forEach(o => o.classList.add("hidden")); });
+
+function opcoesEtq(sel) {
+  $("#fEts").innerHTML = `<label><input type="radio" name="etq" value="" ${sel ? "" : "checked"}><span style="background:#64748b">Sem etiqueta</span></label>` +
+    etqVivas().map(e => `<label><input type="radio" name="etq" value="${esc(e.id)}" ${sel === e.id ? "checked" : ""}><span style="background:${esc(e.cor)}">${esc(e.nome)}</span></label>`).join("");
+}
+function abrirCard(sem, c) {
+  editId = c ? c.id : "";
+  $("#form").reset(); $("#formErr").textContent = "";
+  $("#fTit").textContent = c ? "Editar card" : "Novo card";
+  opcoesEtq(c ? c.etiqueta_id : (filtro || ""));
+  $("#fSem").value = c ? c.semana : String(sem || 1);
+  if (c) {
+    $("#fTitulo").value = c.titulo; $("#fDia").value = c.dia; $("#fStatus").value = STATUS.includes(c.status) ? c.status : STATUS[0];
+    $("#fSug").value = c.sugestao; $("#fCont").value = c.conteudo; $("#fObs").value = c.obs;
+  }
+  $("#bExc").style.display = c ? "" : "none";
+  $("#cardOv").classList.remove("hidden");
+  setTimeout(() => $("#fTitulo").focus(), 30);
+}
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = $("#bSalvar"); b.disabled = true; b.textContent = "Salvando…";
+  const item = {
+    id: editId, semana: $("#fSem").value, etiqueta_id: ($("#form input[name=etq]:checked") || {}).value || "",
+    titulo: $("#fTitulo").value.trim(), dia: $("#fDia").value, status: $("#fStatus").value,
+    sugestao: $("#fSug").value.trim(), conteudo: $("#fCont").value.trim(), obs: $("#fObs").value.trim()
+  };
+  try { await enviar({ action: "salvar_card", item }); $("#cardOv").classList.add("hidden"); toast("Card salvo"); await carregar(); }
+  catch (err) { $("#formErr").textContent = "Não foi possível salvar: " + err.message; }
+  finally { b.disabled = false; b.textContent = "Salvar"; }
+});
+$("#bExc").onclick = async () => {
+  if (!editId || !confirm("Excluir este card? Ele vai para a Lixeira e dá para restaurar.")) return;
+  try { await enviar({ action: "excluir", id: editId }); $("#cardOv").classList.add("hidden"); toast("Movido para a Lixeira"); await carregar(); }
+  catch (err) { $("#formErr").textContent = "Erro: " + err.message; }
+};
+
+/* etiquetas */
+function abrirEtq() {
+  $("#etqLista").innerHTML = etqVivas().map(e => `<div class="lin" data-id="${esc(e.id)}">
+    <input type="color" value="${esc(e.cor)}" data-cor><input class="nm" value="${esc(e.nome)}" data-nome maxlength="40">
+    <button class="btn sec sm" data-sv>Salvar</button><button class="btn dan sm" data-rm>Excluir</button></div>`).join("") || `<p class="mut">Nenhuma etiqueta.</p>`;
+  $("#etqOv").classList.remove("hidden");
+}
+$("#etqLista").addEventListener("click", async e => {
+  const lin = e.target.closest(".lin"); if (!lin) return;
+  const id = lin.dataset.id;
+  try {
+    if (e.target.closest("[data-sv]")) { await enviar({ action: "salvar_etiqueta", item: { id, nome: lin.querySelector("[data-nome]").value, cor: lin.querySelector("[data-cor]").value } }); toast("Etiqueta salva"); }
+    else if (e.target.closest("[data-rm]")) { if (!confirm("Excluir esta etiqueta? Os cards continuam, só perdem a etiqueta.")) return; await enviar({ action: "excluir_etiqueta", id }); toast("Etiqueta excluída"); }
+    else return;
+    await carregar(); abrirEtq();
+  } catch (err) { toast("Erro: " + err.message); }
+});
+$("#nAdd").onclick = async () => {
+  const nome = $("#nNome").value.trim(); if (!nome) return toast("Dê um nome à etiqueta");
+  try { await enviar({ action: "salvar_etiqueta", item: { nome, cor: $("#nCor").value } }); $("#nNome").value = ""; toast("Etiqueta criada"); await carregar(); abrirEtq(); }
+  catch (err) { toast("Erro: " + err.message); }
+};
+
+/* metas */
+function abrirMetas() {
+  const es = etqVivas();
+  $("#metaTb").innerHTML = `<tr><th></th>${[1, 2, 3, 4].map(s => `<th>Sem ${s}</th>`).join("")}</tr>` +
+    es.map(e => `<tr><td><span class="et" style="background:${esc(e.cor)};color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:2px 8px">${esc(e.nome)}</span></td>` +
+      [1, 2, 3, 4].map(s => { const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id); return `<td><input type="number" min="0" max="99" data-s="${s}" data-e="${esc(e.id)}" value="${m ? Number(m.qtd) || 0 : 0}"></td>`; }).join("") + `</tr>`).join("");
+  $("#metaErr").textContent = ""; $("#metaOv").classList.remove("hidden");
+}
+$("#metaSalvar").onclick = async () => {
+  const lista = [...document.querySelectorAll("#metaTb input")].map(i => ({ semana: i.dataset.s, etiqueta_id: i.dataset.e, qtd: i.value }));
+  const b = $("#metaSalvar"); b.disabled = true;
+  try { await enviar({ action: "salvar_metas", metas: lista }); $("#metaOv").classList.add("hidden"); toast("Metas salvas"); await carregar(); }
+  catch (err) { $("#metaErr").textContent = "Erro: " + err.message; }
+  finally { b.disabled = false; }
+};
+
+/* lixeira */
+function abrirLixeira() {
+  const ex = cards.filter(c => c.excluido);
+  $("#lixLista").innerHTML = ex.map(c => `<div class="lx"><div><b>${esc(c.titulo)}</b><div class="mut" style="font-size:12px">Semana ${esc(c.semana)}</div></div><button class="btn sec sm" data-rest="${esc(c.id)}">Restaurar</button></div>`).join("") || `<p class="mut">A lixeira está vazia.</p>`;
+  $("#lixOv").classList.remove("hidden");
+}
+$("#lixLista").addEventListener("click", async e => {
+  const b = e.target.closest("[data-rest]"); if (!b) return;
+  try { await enviar({ action: "restaurar", id: b.dataset.rest }); toast("Card restaurado"); await carregar(); abrirLixeira(); }
+  catch (err) { toast("Erro: " + err.message); }
+});
+
+/* ---------- cliques no quadro ---------- */
+$("#board").addEventListener("click", e => {
+  const add = e.target.closest("[data-add]"); if (add) return abrirCard(add.dataset.add, null);
+  const k = e.target.closest(".k"); if (k) { const c = cards.find(x => x.id === k.dataset.id); if (c) abrirCard(null, c); }
+});
+$("#filtros").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c) { filtro = c.dataset.f; render(); } });
+
+/* ---------- tela de configuração (só aparece se API_URL estiver vazia) ---------- */
+function telaConfig() {
+  $("#app").innerHTML = `<div class="cfg"><h2>Configurar conexão</h2>
+    <p>Cole abaixo a URL do Apps Script (termina em <code>/exec</code>).</p>
+    <p class="mut">Isso fica salvo só neste navegador. Para valer para todo mundo, coloque a URL na linha <code>API_URL</code> do arquivo <code>index.html</code>.</p>
+    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="margin:10px 0">
+    <button class="btn" id="cfgOk">Salvar e abrir</button></div>`;
+  $("#cfgOk").onclick = () => {
+    const u = $("#cfgUrl").value.trim();
+    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(u)) { toast("URL não parece do Apps Script"); return; }
+    localStorage.setItem("nexon_api_social", u); location.reload();
+  };
+}
+
+/* ---------- início ---------- */
+function init() {
+  if (HUB_URL) { const h = $("#hub"); h.href = HUB_URL; h.style.display = ""; }
+  if (!api()) return telaConfig();
+  $("#q").oninput = render;
+  $("#bNovo").onclick = () => abrirCard(1, null);
+  $("#bEtq").onclick = abrirEtq;
+  $("#bMetas").onclick = abrirMetas;
+  $("#bLix").onclick = abrirLixeira;
+  document.getElementById("sair").onclick = sair;
+  carregar();
+  setInterval(() => { if (!document.hidden && !arrastando && document.querySelector(".ov:not(.hidden)") === null) carregar(true); }, 30000);
+}
+init();
+</script>
+</body>
+</html>
