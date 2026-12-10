@@ -62,6 +62,7 @@ textarea{resize:vertical;min-height:70px}
 .st.s3{background:#e6f4ec;color:var(--ok)}
 .dia{font-size:12px;color:var(--mut);font-weight:600}
 .dia.hoje{color:var(--red)}
+.bds{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.bd{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#e8edf5;color:#334155}.bd.fm{background:#0b1f3a;color:#fff}.drv{font-size:12px;font-weight:600;color:var(--blue);text-decoration:none}.drv:hover{text-decoration:underline}.fsel{width:auto;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
 .ph{height:4px;background:var(--blue);border-radius:4px;margin:0 2px}
 .add{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;text-align:left;padding:9px 8px;margin-top:6px;border-radius:8px;cursor:pointer}
 .add:hover{background:rgba(255,255,255,.55)}
@@ -137,6 +138,13 @@ textarea{resize:vertical;min-height:70px}
     </div>
     <label for="fStatus">Situação</label>
     <select id="fStatus"><option>A gravar</option><option>Gravado</option><option>Aprovado</option><option>Postado</option></select>
+
+    <label>Formato</label>
+    <div class="ets"><label><input type="radio" name="fmt" value="" checked><span style="background:#475569">Sem formato</span></label><label><input type="radio" name="fmt" value="Vídeo"><span style="background:#475569">Vídeo</span></label><label><input type="radio" name="fmt" value="Post estático"><span style="background:#475569">Post estático</span></label><label><input type="radio" name="fmt" value="Carrossel"><span style="background:#475569">Carrossel</span></label><label><input type="radio" name="fmt" value="Story"><span style="background:#475569">Story</span></label></div>
+    <label>Para onde vai (pode marcar mais de um)</label>
+    <div class="ets"><label><input type="checkbox" name="dst" value="Instagram"><span style="background:#475569">Instagram</span></label><label><input type="checkbox" name="dst" value="Facebook"><span style="background:#475569">Facebook</span></label><label><input type="checkbox" name="dst" value="WhatsApp"><span style="background:#475569">WhatsApp</span></label><label><input type="checkbox" name="dst" value="Tráfego pago"><span style="background:#475569">Tráfego pago</span></label><label><input type="checkbox" name="dst" value="Campanha"><span style="background:#475569">Campanha</span></label><label><input type="checkbox" name="dst" value="Portais (ZAP/OLX)"><span style="background:#475569">Portais (ZAP/OLX)</span></label><label><input type="checkbox" name="dst" value="Site"><span style="background:#475569">Site</span></label></div>
+    <label for="fDrive">Link do Drive (materiais)</label>
+    <input id="fDrive" type="url" placeholder="https://drive.google.com/...">
     <label for="fSug">Sugestão</label>
     <textarea id="fSug" placeholder="Ideia, referência, gancho…"></textarea>
     <label for="fCont">Conteúdo (o que vai no vídeo/post)</label>
@@ -285,6 +293,7 @@ function render() {
   $("#filtros").innerHTML = `<span class="chip todos ${filtro ? "" : "on"}" data-f="">Todas</span>` +
     etqVivas().map(e => `<span class="chip ${filtro === e.id ? "on" : ""}" data-f="${esc(e.id)}" style="background:${esc(e.cor)}">${esc(e.nome)}</span>`).join("");
 
+  $("#filtros").insertAdjacentHTML("beforeend", selectsHtml());
   const q = $("#q").value.trim().toLowerCase();
   const vivos = cards.filter(c => !c.excluido);
   let html = "";
@@ -301,6 +310,8 @@ function render() {
     }).join("");
     let lista = daSem;
     if (filtro) lista = lista.filter(c => c.etiqueta_id === filtro);
+    if (fFmt) lista = lista.filter(c => c.formato === fFmt);
+    if (fDst) lista = lista.filter(c => (c.destinos || "").split(",").includes(fDst));
     if (q) lista = lista.filter(c => [c.titulo, c.sugestao, c.conteudo, c.obs].join(" ").toLowerCase().includes(q));
     html += `<div class="col" data-sem="${s}">
       <div class="ch"><h2>Semana ${s}<small>${postados}/${daSem.length} postados</small></h2>
@@ -310,6 +321,20 @@ function render() {
   }
   $("#board").innerHTML = html;
 }
+let fFmt = "", fDst = "";
+const FORMATOS = ["Vídeo","Post estático","Carrossel","Story"];
+const DESTINOS = ["Instagram","Facebook","WhatsApp","Tráfego pago","Campanha","Portais (ZAP/OLX)","Site"];
+const urlOk = u => /^https?:\/\//i.test(u || "");
+function badgesHtml(c) {
+  const d = (c.destinos || "").split(",").filter(Boolean);
+  if (!c.formato && !d.length) return "";
+  return '<div class="bds">' + (c.formato ? '<span class="bd fm">' + esc(c.formato) + '</span>' : "") + d.map(x => '<span class="bd">' + esc(x) + '</span>').join("") + '</div>';
+}
+function selectsHtml() {
+  const o = (arr, v, tit) => '<option value="">' + tit + '</option>' + arr.map(x => '<option' + (x === v ? ' selected' : '') + ' value="' + esc(x) + '">' + esc(x) + '</option>').join("");
+  return '<select id="fFmt" class="fsel">' + o(FORMATOS, fFmt, "Todos os formatos") + '</select><select id="fDst" class="fsel">' + o(DESTINOS, fDst, "Todos os destinos") + '</select>';
+}
+$("#filtros").addEventListener("change", e => { if (e.target.id === "fFmt") fFmt = e.target.value; else if (e.target.id === "fDst") fDst = e.target.value; else return; render(); });
 function cardHtml(c) {
   const e = etqPorId(c.etiqueta_id);
   const cor = e && !e.excluido ? e.cor : "#94a3b8";
@@ -318,7 +343,8 @@ function cardHtml(c) {
     ${e ? `<span class="et" style="background:${esc(cor)}">${esc(e.nome)}</span>` : ""}
     <div class="t">${esc(c.titulo)}</div>
     ${c.sugestao || c.obs ? `<div class="s">${esc(c.sugestao || c.obs)}</div>` : ""}
-    <div class="ft"><span class="st s${si}">${esc(STATUS[si])}</span>${c.dia ? `<span class="dia ${ehHoje(c.dia) && c.status !== "Postado" ? "hoje" : ""}">📅 ${fmtDia(c.dia)}</span>` : ""}</div>
+    ${badgesHtml(c)}
+    <div class="ft"><span class="st s${si}">${esc(STATUS[si])}</span>${urlOk(c.drive) ? `<a class="drv" href="${esc(c.drive)}" target="_blank" rel="noopener" title="Abrir materiais no Drive">📎 Drive</a>` : ""}${c.dia ? `<span class="dia ${ehHoje(c.dia) && c.status !== "Postado" ? "hoje" : ""}">📅 ${fmtDia(c.dia)}</span>` : ""}</div>
   </div>`;
 }
 
@@ -385,6 +411,10 @@ function abrirCard(sem, c) {
   if (c) {
     $("#fTitulo").value = c.titulo; $("#fDia").value = c.dia; $("#fStatus").value = STATUS.includes(c.status) ? c.status : STATUS[0];
     $("#fSug").value = c.sugestao; $("#fCont").value = c.conteudo; $("#fObs").value = c.obs;
+    $("#fDrive").value = c.drive || "";
+    document.querySelectorAll("#form input[name=fmt]").forEach(i => { i.checked = i.value === (c.formato || ""); });
+    const ds = (c.destinos || "").split(",");
+    document.querySelectorAll("#form input[name=dst]").forEach(i => { i.checked = ds.includes(i.value); });
   }
   $("#bExc").style.display = c ? "" : "none";
   $("#cardOv").classList.remove("hidden");
@@ -396,6 +426,8 @@ $("#form").addEventListener("submit", async e => {
   const item = {
     id: editId, semana: $("#fSem").value, etiqueta_id: ($("#form input[name=etq]:checked") || {}).value || "",
     titulo: $("#fTitulo").value.trim(), dia: $("#fDia").value, status: $("#fStatus").value,
+    drive: $("#fDrive").value.trim(), formato: ($("#form input[name=fmt]:checked") || {}).value || "",
+    destinos: [...document.querySelectorAll("#form input[name=dst]:checked")].map(i => i.value).join(","),
     sugestao: $("#fSug").value.trim(), conteudo: $("#fCont").value.trim(), obs: $("#fObs").value.trim()
   };
   try { await enviar({ action: "salvar_card", item }); $("#cardOv").classList.add("hidden"); toast("Card salvo"); await carregar(); }
@@ -473,6 +505,7 @@ $("#lixLista").addEventListener("click", async e => {
 
 /* ---------- cliques no quadro ---------- */
 $("#board").addEventListener("click", e => {
+  if (e.target.closest("a.drv")) return;
   const add = e.target.closest("[data-add]"); if (add) return abrirCard(add.dataset.add, null);
   const k = e.target.closest(".k"); if (k) { const c = cards.find(x => x.id === k.dataset.id); if (c) abrirCard(null, c); }
 });
