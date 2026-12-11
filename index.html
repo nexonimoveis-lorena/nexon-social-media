@@ -64,6 +64,7 @@ textarea{resize:vertical;min-height:70px}
 .dia.hoje{color:var(--red)}
 .bds{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.bd{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#e8edf5;color:#334155}.bd.fm{background:#0b1f3a;color:#fff}.drv{font-size:12px;font-weight:600;color:var(--blue);text-decoration:none}.drv:hover{text-decoration:underline}.fsel{width:auto;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
 .mesbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 10px}.mesbar b{font-size:17px;min-width:170px;text-align:center;color:#0b1f3a}.mesbar button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;color:#0b1f3a}.mesbar button:hover{background:#eef2f7}.mesbar .hj{font-size:12px;font-weight:600}
+.per{font-size:12.5px;font-weight:600;color:#475467;margin-top:4px}.per span{font-weight:500;color:#98a2b3}.col.atual{border:2px solid #2f6fde;background:#eef4ff}.col.atual .per::after{content:"Esta semana";font-size:10.5px;font-weight:700;background:#2f6fde;color:#fff;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:1px}
 .ph{height:4px;background:var(--blue);border-radius:4px;margin:0 2px}
 .add{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;text-align:left;padding:9px 8px;margin-top:6px;border-radius:8px;cursor:pointer}
 .add:hover{background:rgba(255,255,255,.55)}
@@ -298,6 +299,33 @@ const mesHoje = () => { const d = new Date(); return d.getFullYear() + "-" + pad
 let mes = mesHoje();
 function mesLabel(k) { const [y, m] = k.split("-").map(Number); return MESES[m - 1] + " " + y; }
 function mesSoma(k, n) { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
+
+function semanasDoMes(k) {
+  const [y, m] = k.split("-").map(Number);
+  const ult = new Date(y, m, 0).getDate();
+  const r = []; let ini = 1;
+  for (let s = 1; s <= 4; s++) {
+    let fim;
+    if (s === 4) fim = ult;
+    else { const dow = new Date(y, m - 1, ini).getDay(); fim = Math.min(ult, ini + (dow === 0 ? 0 : 7 - dow)); }
+    r.push({ ini: ini, fim: fim });
+    ini = Math.min(fim + 1, ult);
+  }
+  return r;
+}
+function perHtml(s) {
+  const w = semanasDoMes(mes)[s - 1]; const [y, m] = mes.split("-").map(Number);
+  const ab = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][m - 1];
+  const dw = d => DIAS[new Date(y, m - 1, d).getDay()].toLowerCase();
+  const txt = w.ini === w.fim ? pad(w.ini) + " " + ab : pad(w.ini) + "–" + pad(w.fim) + " " + ab;
+  return '<div class="per">📅 ' + txt + ' <span>(' + dw(w.ini) + (w.ini === w.fim ? "" : " a " + dw(w.fim)) + ')</span></div>';
+}
+function semAtual() {
+  if (mes !== mesHoje()) return 0;
+  const d = new Date().getDate(); const ws = semanasDoMes(mes);
+  for (let i = 0; i < 4; i++) if (d >= ws[i].ini && d <= ws[i].fim) return i + 1;
+  return 0;
+}
 function mesBarra() { $("#mesbar").innerHTML = '<button data-m="-1" title="Mês anterior">◀</button><b>' + mesLabel(mes) + '</b><button data-m="1" title="Próximo mês">▶</button>' + (mes !== mesHoje() ? '<button class="hj" data-m="hoje">Mês atual</button>' : ""); }
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 function fmtDia(s) {
@@ -401,9 +429,9 @@ function render() {
     if (fFmt) lista = lista.filter(c => c.formato === fFmt);
     if (fDst) lista = lista.filter(c => (c.destinos || "").split(",").includes(fDst));
     if (q) lista = lista.filter(c => [c.titulo, c.sugestao, c.conteudo, c.obs].join(" ").toLowerCase().includes(q));
-    html += `<div class="col" data-sem="${s}">
+    html += `<div class="col${semAtual() === s ? " atual" : ""}" data-sem="${s}">
       <div class="ch"><h2>Semana ${s}<small>${postados}/${daSem.length} postados</small></h2>
-        <div class="prog"><i style="width:${pct}%"></i></div><div class="metas">${metasHtml}</div></div>
+        ${perHtml(s)}<div class="prog"><i style="width:${pct}%"></i></div><div class="metas">${metasHtml}</div></div>
       <div class="cb" data-sem="${s}">${lista.map(cardHtml).join("") || `<div class="vazio">Nenhum card</div>`}</div>
       <button class="add" data-add="${s}">+ Adicionar card</button></div>`;
   }
