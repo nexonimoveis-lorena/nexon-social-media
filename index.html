@@ -65,6 +65,22 @@ textarea{resize:vertical;min-height:70px}
 .bds{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.bd{font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;background:#e8edf5;color:#334155}.bd.fm{background:#0b1f3a;color:#fff}.drv{font-size:12px;font-weight:600;color:var(--blue);text-decoration:none}.drv:hover{text-decoration:underline}.fsel{width:auto;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600}
 .mesbar{display:flex;align-items:center;justify-content:center;gap:10px;padding:2px 0 10px}.mesbar b{font-size:17px;min-width:170px;text-align:center;color:#0b1f3a}.mesbar button{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;color:#0b1f3a}.mesbar button:hover{background:#eef2f7}.mesbar .hj{font-size:12px;font-weight:600}
 .per{font-size:12.5px;font-weight:600;color:#475467;margin-top:4px}.per span{font-weight:500;color:#98a2b3}.col.atual{border:2px solid #2f6fde;background:#eef4ff}.col.atual .per::after{content:"Esta semana";font-size:10.5px;font-weight:700;background:#2f6fde;color:#fff;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:1px}
+.ets-k{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;padding-right:28px}.ets-k .et{margin:0}
+.k .t{padding-right:26px}
+.k .ck{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;background:#fff;color:transparent;font-size:12px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;transition:.15s}
+.k .ck:hover{border-color:#16a34a;color:#16a34a}
+.k .ck.on{background:#16a34a;border-color:#16a34a;color:#fff}
+.sit{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:12px;font-weight:700;border-radius:8px;padding:5px 8px;background:#f2f4f7;color:#475467}
+.sit i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.sit-ag{background:#fffaeb;color:#b54708;box-shadow:inset 0 0 0 1px #fedf89}.sit-ag i{animation:nxPulse 1.6s ease-in-out infinite}
+.sit-ap{background:#eff8ff;color:#175cd3}
+.sit-pr{background:#f4f3ff;color:#5925dc}
+.sit-gd{background:#ecfdff;color:#0e7090}
+.sit-po{background:#dcfae6;color:#067647}
+.k.st-po{background:#f6fef9;border-color:#abefc6}
+.aprv{margin-left:auto;border:0;background:#dc6803;color:#fff;font:inherit;font-size:11px;font-weight:700;border-radius:999px;padding:3px 11px;cursor:pointer}
+.aprv:hover{filter:brightness(1.08)}
+@keyframes nxPulse{0%,100%{opacity:1}50%{opacity:.3}}
 .ph{height:4px;background:var(--blue);border-radius:4px;margin:0 2px}
 .add{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;text-align:left;padding:9px 8px;margin-top:6px;border-radius:8px;cursor:pointer}
 .add:hover{background:rgba(255,255,255,.55)}
@@ -218,7 +234,7 @@ a.card:hover{box-shadow:0 16px 32px -12px rgba(47,111,222,.28)}
       <div><label for="fDia">Dia</label><input id="fDia" type="date"></div>
     </div>
     <label for="fStatus">Situação</label>
-    <select id="fStatus"><option>A gravar</option><option>Gravado</option><option>Aprovado</option><option>Postado</option></select>
+    <select id="fStatus"><option>Aguardando aprovação</option><option>Aprovado</option><option>A gravar</option><option>Em produção</option><option>Gravado</option><option>Postado</option></select>
 
     <label>Formato</label>
     <div class="ets"><label><input type="radio" name="fmt" value="" checked><span style="background:#475569">Sem formato</span></label><label><input type="radio" name="fmt" value="Vídeo"><span style="background:#475569">Vídeo</span></label><label><input type="radio" name="fmt" value="Post estático"><span style="background:#475569">Post estático</span></label><label><input type="radio" name="fmt" value="Carrossel"><span style="background:#475569">Carrossel</span></label><label><input type="radio" name="fmt" value="Story"><span style="background:#475569">Story</span></label></div>
@@ -336,7 +352,8 @@ function fmtDia(s) {
 function ehHoje(s) { const t = new Date(); return s === `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`; }
 const etqVivas = () => etiquetas.filter(e => !e.excluido);
 const etqPorId = id => etiquetas.find(e => e.id === id);
-const STATUS = ["A gravar", "Gravado", "Aprovado", "Postado"];
+const STATUS = ["Aguardando aprovação", "Aprovado", "A gravar", "Em produção", "Gravado", "Postado"];
+const stCls = s => ({ "Aguardando aprovação": "ag", "Aprovado": "ap", "A gravar": "gr", "Em produção": "pr", "Gravado": "gd", "Postado": "po" }[s] || "gr");
 
 /* ---------- acesso (senha da equipe) ---------- */
 const COOKIE_DOM = () => /(^|\.)nexonimoveiscontrole\.com\.br$/.test(location.hostname) ? "; domain=.nexonimoveiscontrole.com.br" : "";
@@ -420,12 +437,12 @@ function render() {
     const metasHtml = etqVivas().map(e => {
       const m = metas.find(x => x.semana === String(s) && x.etiqueta_id === e.id && (x.mes || MES_LEG) === mes);
       const meta = m ? Number(m.qtd) || 0 : 0;
-      const n = daSem.filter(c => c.etiqueta_id === e.id).length;
+      const n = daSem.filter(c => String(c.etiqueta_id || "").split(",").includes(e.id)).length;
       if (!meta && !n) return "";
       return `<span class="meta ${meta && n >= meta ? "ok" : meta ? "falta" : ""}" style="background:${esc(e.cor)}" title="${esc(e.nome)}: ${n} planejado(s)${meta ? " de " + meta : ""}">${esc(e.nome)} ${n}${meta ? "/" + meta : ""}</span>`;
     }).join("");
     let lista = daSem;
-    if (filtro) lista = lista.filter(c => c.etiqueta_id === filtro);
+    if (filtro) lista = lista.filter(c => String(c.etiqueta_id || "").split(",").includes(filtro));
     if (fFmt) lista = lista.filter(c => c.formato === fFmt);
     if (fDst) lista = lista.filter(c => (c.destinos || "").split(",").includes(fDst));
     if (q) lista = lista.filter(c => [c.titulo, c.sugestao, c.conteudo, c.obs].join(" ").toLowerCase().includes(q));
@@ -451,17 +468,28 @@ function selectsHtml() {
   return '<select id="fFmt" class="fsel">' + o(FORMATOS, fFmt, "Todos os formatos") + '</select><select id="fDst" class="fsel">' + o(DESTINOS, fDst, "Todos os destinos") + '</select>';
 }
 $("#filtros").addEventListener("change", e => { if (e.target.id === "fFmt") fFmt = e.target.value; else if (e.target.id === "fDst") fDst = e.target.value; else return; render(); });
+function etqsDe(c) { return String(c.etiqueta_id || "").split(",").filter(Boolean).map(etqPorId).filter(e => e && !e.excluido); }
 function cardHtml(c) {
-  const e = etqPorId(c.etiqueta_id);
-  const cor = e && !e.excluido ? e.cor : "#94a3b8";
-  const si = Math.max(0, STATUS.indexOf(c.status));
-  return `<div class="k" draggable="true" data-id="${esc(c.id)}" style="border-top-color:${esc(cor)}">
-    ${e ? `<span class="et" style="background:${esc(cor)}">${esc(e.nome)}</span>` : ""}
+  const es = etqsDe(c);
+  const cor = es.length ? es[0].cor : "#94a3b8";
+  const st = STATUS.includes(c.status) ? c.status : STATUS[0];
+  const ok = st === "Postado";
+  return `<div class="k st-${stCls(st)}" draggable="true" data-id="${esc(c.id)}" style="border-top-color:${esc(cor)}">
+    <button type="button" class="ck${ok ? " on" : ""}" data-ck="${esc(c.id)}" title="${ok ? "Desmarcar postado" : "Marcar como postado"}">✓</button>
+    ${es.length ? `<div class="ets-k">${es.map(e => `<span class="et" style="background:${esc(e.cor)}">${esc(e.nome)}</span>`).join("")}</div>` : ""}
     <div class="t">${esc(c.titulo)}</div>
     ${c.sugestao || c.obs ? `<div class="s">${esc(c.sugestao || c.obs)}</div>` : ""}
     ${badgesHtml(c)}
-    <div class="ft"><span class="st s${si}">${esc(STATUS[si])}</span>${urlOk(c.drive) ? `<a class="drv" href="${esc(c.drive)}" target="_blank" rel="noopener" title="Abrir materiais no Drive">📎 Drive</a>` : ""}${c.dia ? `<span class="dia ${ehHoje(c.dia) && c.status !== "Postado" ? "hoje" : ""}">📅 ${fmtDia(c.dia)}</span>` : ""}</div>
+    <div class="sit sit-${stCls(st)}"><i></i>${esc(st)}${st === "Aguardando aprovação" ? `<button type="button" class="aprv" data-aprv="${esc(c.id)}">Aprovar</button>` : ""}</div>
+    <div class="ft">${urlOk(c.drive) ? `<a class="drv" href="${esc(c.drive)}" target="_blank" rel="noopener" title="Abrir materiais no Drive">📎 Drive</a>` : ""}${c.dia ? `<span class="dia ${ehHoje(c.dia) && !ok ? "hoje" : ""}">📅 ${fmtDia(c.dia)}</span>` : ""}</div>
   </div>`;
+}
+async function mudarStatus(id, st) {
+  const c = cards.find(x => x.id === id); if (!c) return;
+  const novo = st || (c.status === "Postado" ? "Gravado" : "Postado");
+  const antes = c.status; c.status = novo; render();
+  try { await enviar({ action: "salvar_card", item: Object.assign({}, c, { status: novo, mes: c.mes || MES_LEG }) }); toast(novo === "Postado" ? "Marcado como postado" : novo === "Aprovado" ? "Aprovado" : "Situação: " + novo); await carregar(true); }
+  catch (err) { c.status = antes; render(); toast("Erro: " + err.message); }
 }
 
 /* ---------- arrastar e soltar ---------- */
@@ -515,8 +543,8 @@ document.querySelectorAll(".ov").forEach(ov => ov.addEventListener("mousedown", 
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".ov").forEach(o => o.classList.add("hidden")); });
 
 function opcoesEtq(sel) {
-  $("#fEts").innerHTML = `<label><input type="radio" name="etq" value="" ${sel ? "" : "checked"}><span style="background:#64748b">Sem etiqueta</span></label>` +
-    etqVivas().map(e => `<label><input type="radio" name="etq" value="${esc(e.id)}" ${sel === e.id ? "checked" : ""}><span style="background:${esc(e.cor)}">${esc(e.nome)}</span></label>`).join("");
+  const ids = String(sel || "").split(",").filter(Boolean);
+  $("#fEts").innerHTML = etqVivas().map(e => `<label><input type="checkbox" name="etq" value="${esc(e.id)}" ${ids.includes(e.id) ? "checked" : ""}><span style="background:${esc(e.cor)}">${esc(e.nome)}</span></label>`).join("") || '<span class="mut">Nenhuma etiqueta</span>';
 }
 function abrirCard(sem, c) {
   editId = c ? c.id : "";
@@ -540,13 +568,14 @@ $("#form").addEventListener("submit", async e => {
   e.preventDefault();
   const b = $("#bSalvar"); b.disabled = true; b.textContent = "Salvando…";
   const item = {
-    id: editId, mes: mes,$1semana: $("#fSem").value, etiqueta_id: ($("#form input[name=etq]:checked") || {}).value || "",
+    id: editId, mes: mes, semana: $("#fSem").value, etiqueta_id: [...document.querySelectorAll("#form input[name=etq]:checked")].map(i => i.value).join(","),
     titulo: $("#fTitulo").value.trim(), dia: $("#fDia").value, status: $("#fStatus").value,
     drive: $("#fDrive").value.trim(), formato: ($("#form input[name=fmt]:checked") || {}).value || "",
     destinos: [...document.querySelectorAll("#form input[name=dst]:checked")].map(i => i.value).join(","),
     sugestao: $("#fSug").value.trim(), conteudo: $("#fCont").value.trim(), obs: $("#fObs").value.trim()
   };
-  try { await enviar({ action: "salvar_card", item }); $("#cardOv").classList.add("hidden"); toast("Card salvo"); await carregar(); }
+  if (item.dia) { item.mes = item.dia.slice(0, 7); const d = Number(item.dia.slice(8, 10)); const ws = semanasDoMes(item.mes); item.semana = String((ws.findIndex(w => d >= w.ini && d <= w.fim) + 1) || 4); }
+  try { await enviar({ action: "salvar_card", item }); $("#cardOv").classList.add("hidden"); if (item.mes && item.mes !== mes) mes = item.mes; toast("Card salvo"); await carregar(); }
   catch (err) { $("#formErr").textContent = "Não foi possível salvar: " + err.message; }
   finally { b.disabled = false; b.textContent = "Salvar"; }
 });
@@ -585,7 +614,7 @@ $("#fNAdd").onclick = async () => {
   const b = $("#fNAdd"); b.disabled = true;
   try {
     const j = await enviar({ action: "salvar_etiqueta", item: { nome, cor: $("#fNCor").value } });
-    $("#fNNome").value = ""; await carregar(true); opcoesEtq(j.id); toast("Etiqueta criada");
+    $("#fNNome").value = ""; await carregar(true); opcoesEtq([...document.querySelectorAll("#form input[name=etq]:checked")].map(i => i.value).concat(j.id).join(",")); toast("Etiqueta criada");
   } catch (err) { toast("Erro: " + err.message); }
   finally { b.disabled = false; }
 };
@@ -608,6 +637,7 @@ $("#metaSalvar").onclick = async () => {
 };
 
 $("#mesbar").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; const v = b.dataset.m; mes = v === "hoje" ? mesHoje() : mesSoma(mes, Number(v)); render(); });
+$("#fDia").addEventListener("change", () => { const v = $("#fDia").value; if (!v) return; const d = Number(v.slice(8, 10)); const ws = semanasDoMes(v.slice(0, 7)); $("#fSem").value = String((ws.findIndex(w => d >= w.ini && d <= w.fim) + 1) || 4); });
 /* lixeira */
 function abrirLixeira() {
   const ex = cards.filter(c => c.excluido);
@@ -622,6 +652,8 @@ $("#lixLista").addEventListener("click", async e => {
 
 /* ---------- cliques no quadro ---------- */
 $("#board").addEventListener("click", e => {
+  const ck = e.target.closest("[data-ck]"); if (ck) { e.stopPropagation(); return mudarStatus(ck.dataset.ck, null); }
+  const ap = e.target.closest("[data-aprv]"); if (ap) { e.stopPropagation(); return mudarStatus(ap.dataset.aprv, "Aprovado"); }
   if (e.target.closest("a.drv")) return;
   const add = e.target.closest("[data-add]"); if (add) return abrirCard(add.dataset.add, null);
   const k = e.target.closest(".k"); if (k) { const c = cards.find(x => x.id === k.dataset.id); if (c) abrirCard(null, c); }
